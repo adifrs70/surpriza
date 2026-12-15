@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pentru tine ❤️</title>
+<style>
+  :root { --roz:#ff6b8b; --roz2:#ffe3ea; --text:#3a2a30; --card:#ffffffee; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,sans-serif; color:var(--text);
+    min-height:100vh; background:linear-gradient(160deg,#ffd6e0,#e8d9ff); }
+  .ecran { display:none; min-height:100vh; padding:24px 16px 80px; max-width:560px; margin:auto; }
+  .ecran.activ { display:block; animation:apare .5s ease; }
+  #locuri.ecran { max-width:900px; padding-left:8px; padding-right:8px; }
+  @keyframes apare { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+  h1 { font-size:1.7rem; text-align:center; margin:16px 0; }
+  h2 { font-size:1.35rem; margin-bottom:14px; text-align:center; }
+  p { line-height:1.55; }
+  .card { background:var(--card); border-radius:18px; padding:18px; margin-bottom:14px;
+    box-shadow:0 6px 20px #0000000f; }
+  button { font:inherit; border:none; border-radius:999px; padding:12px 20px;
+    background:var(--roz); color:#fff; cursor:pointer; font-weight:600; }
+  button:active { transform:scale(.97); }
+  button:disabled { opacity:.4; cursor:default; }
+  .inapoi { background:#fff; color:var(--roz); margin-bottom:16px; }
+  input { font:inherit; width:100%; padding:12px 14px; border-radius:12px;
+    border:2px solid var(--roz2); margin:12px 0; text-align:center; }
+  .centru { text-align:center; }
+  .eroare { color:#c0392b; min-height:1.4em; margin-top:6px; }
+  .usi { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .usa { background:var(--card); border-radius:18px; padding:20px 10px; text-align:center;
+    cursor:pointer; box-shadow:0 6px 20px #0000000f; font-weight:600; }
+  .usa span { display:block; font-size:2rem; margin-bottom:6px; }
+  .usa.blocat { opacity:.45; }
+  .poza { width:100%; border-radius:12px; margin:10px 0; }
+  .data { color:var(--roz); font-weight:700; font-size:.9rem; }
+  .raspuns { display:block; width:100%; margin:8px 0; background:#fff; color:var(--text);
+    border:2px solid var(--roz2); }
+  .scrisoare-text { display:none; margin-top:10px; white-space:pre-line; }
+  .scrisoare.deschisa .scrisoare-text { display:block; }
+  .inima { position:fixed; bottom:-30px; font-size:24px; animation:urca 4s linear forwards; pointer-events:none; z-index:30; }
+  @keyframes urca { to { transform:translateY(-110vh) rotate(30deg); opacity:0; } }
+
+  /* ===== HARTA DE BASM ===== */
+  .harta-titlu { font-family:Georgia,"Times New Roman",serif; color:#5b3a1a; font-style:italic; }
+  .harta-cadru { background:#e9d3a6; border-radius:14px; padding:6px;
+    box-shadow:0 8px 28px #5b3a1a40, inset 0 0 0 3px #b98b4e; }
+  #harta { width:100%; height:auto; display:block; touch-action:manipulation; }
+  #harta .oprire { cursor:pointer; transition:opacity .6s; }
+  #harta .oprire:focus { outline:none; }
+  #harta .oprire:focus-visible .punct { stroke:#c0392b; }
+  #harta .oprire.ascuns { opacity:0; pointer-events:none; }
+  #harta .oprire text { font-family:Georgia,serif; font-weight:700; fill:#4a2c10;
+    paint-order:stroke; stroke:#f3e2bd; stroke-width:4px; }
+  #harta .oprire.vizitat .punct { fill:#c0392b; }
+  #harta .oprire.nou .halou { animation:puls 2s ease-out infinite; }
+  #harta .oprire.curent .halou { animation:puls 1.2s ease-out infinite; }
+  @keyframes puls { from { r:10; opacity:.8 } to { r:30; opacity:0 } }
+  #harta .gol { transition:opacity 1s; }
+  .harta-control { display:flex; gap:8px; justify-content:center; margin:12px 0; flex-wrap:wrap; }
+  .harta-control button { padding:10px 16px; }
+  .harta-control .sec { background:#fff; color:#8a5a2b; border:2px solid #d9b77f; }
+  .bilet { font-family:Georgia,serif; background:#f6e7c4; color:#4a2c10; border-radius:6px;
+    padding:16px 18px; box-shadow:0 6px 18px #5b3a1a30; border:2px dashed #b98b4e; min-height:120px; }
+  .bilet .pas { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:#8a5a2b; }
+  .bilet h3 { font-size:1.35rem; margin:4px 0 6px; }
+  .bilet .mijloc { font-size:.9rem; color:#8a5a2b; margin-bottom:8px; }
+  .galerie { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; margin-top:12px; }
+  .galerie img, .galerie .lipsa { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px;
+    border:3px solid #fff; box-shadow:0 3px 8px #5b3a1a40; cursor:pointer; background:#ead6ad; }
+  .galerie img:nth-child(odd) { transform:rotate(-1.5deg); }
+  .galerie img:nth-child(even) { transform:rotate(1.5deg); }
+  .galerie .lipsa { display:flex; align-items:center; justify-content:center; text-align:center;
+    font-size:.8rem; color:#8a5a2b; cursor:default; padding:6px; }
+  .legenda { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:center; font-size:.82rem;
+    color:#5b3a1a; margin-top:10px; font-family:Georgia,serif; }
+  .legenda svg { vertical-align:middle; margin-right:4px; }
+  .lightbox { position:fixed; inset:0; background:#000c; display:none; align-items:center;
+    justify-content:center; z-index:20; padding:16px; }
+  .lightbox.deschis { display:flex; }
+  .lightbox img { max-width:100%; max-height:90vh; border-radius:8px; border:4px solid #f6e7c4; }
+  .lightbox button { position:absolute; top:12px; right:12px; background:#f6e7c4; color:#4a2c10; }
+</style>
+</head>
+<body>
+
+<!-- ================= 1. INTRARE CU PAROLĂ ================= -->
+<section id="intrare" class="ecran activ">
+  <h1>🔒 Ceva doar pentru tine</h1>
+  <div class="card centru">
+    <p>Ca să intri, răspunde la întrebare:</p>
+    <p><b>{{ÎNTREBAREA TA — ex: În ce dată ne-am cunoscut? (zz.ll.aaaa)}}</b></p>
+    <input id="parola" type="text" placeholder="răspunsul tău..." autocomplete="off">
+    <button type="button" id="btnIntra">Intră ❤️</button>
+    <p class="eroare" id="eroareParola"></p>
+  </div>
+</section>
+
+<!-- ================= MENIU CU UȘI ================= -->
+<section id="meniu" class="ecran">
+  <h1>La mulți ani, {{NUMELE EI}}! 🎉</h1>
+  <p class="centru" style="margin-bottom:18px">Alege o ușă. Ultima se deschide la final 😉</p>
+  <div class="usi">
+    <div class="usa" data-merge="cronologie"><span>📸</span>Povestea noastră</div>
+    <div class="usa" data-merge="locuri"><span>🗺️</span>Locurile noastre</div>
+    <div class="usa" data-merge="quiz"><span>❓</span>Quiz</div>
+    <div class="usa" data-merge="scrisori"><span>💌</span>Scrisori</div>
+  </div>
+  <div class="usa blocat" id="usaFinala" style="margin-top:12px"><span>🎁</span>Camera finală (termină quiz-ul)</div>
+</section>
+
+<!-- ================= 2. CRONOLOGIE ================= -->
+<section id="cronologie" class="ecran">
+  <button type="button" class="inapoi">← Înapoi</button>
+  <h2>📸 Povestea noastră</h2>
+  <div class="card">
+    <div class="data">{{DATA}}</div>
+    <b>{{Titlu moment — ex: Prima întâlnire}}</b>
+    <img class="poza" src="poze/1.jpg" alt="">
+    <p>{{Câteva rânduri despre momentul ăsta}}</p>
+  </div>
+  <div class="card">
+    <div class="data">{{DATA}}</div>
+    <b>{{Titlu moment}}</b>
+    <img class="poza" src="poze/2.jpg" alt="">
+    <p>{{Text}}</p>
+  </div>
+</section>
+
+<!-- ================= 3. LOCURI — HARTA DE BASM ================= -->
+<section id="locuri" class="ecran">
+  <button type="button" class="inapoi">← Înapoi</button>
+  <h2 class="harta-titlu">🗺️ Harta poveștii noastre</h2>
+  <div class="harta-cadru">
+    <svg id="harta" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harta României cu locurile noastre"></svg>
+  </div>
+  <div class="harta-control">
+    <button type="button" id="hPlay">✨ Pornește călătoria</button>
+    <button type="button" class="sec" id="hTot" disabled>🗺️ Toată harta</button>
+  </div>
+  <div class="bilet" id="hBilet" aria-live="polite">
+    <div class="pas">Harta comorii</div>
+    <h3>O hartă încă nescrisă… 🧭</h3>
+    <p>Apasă „Pornește călătoria” ca să apară drumul nostru.</p>
+  </div>
+  <div class="legenda" id="hLegenda"></div>
+</section>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="Poză mărită">
+  <button type="button" id="lbInchide">✕</button>
+  <img id="lbImg" alt="">
+</div>
+
+<!-- ================= 4. QUIZ ================= -->
+<section id="quiz" class="ecran">
+  <button type="button" class="inapoi">← Înapoi</button>
+  <h2>❓ Cât de bine ne știi?</h2>
+  <div class="card" id="quizCard"></div>
+</section>
+
+<!-- ================= 5. SCRISORI ================= -->
+<section id="scrisori" class="ecran">
+  <button type="button" class="inapoi">← Înapoi</button>
+  <h2>💌 Deschide când...</h2>
+  <div class="card scrisoare"><b>✉️ ...ești tristă</b>
+    <p class="scrisoare-text">{{Mesajul tău}}</p></div>
+  <div class="card scrisoare"><b>✉️ ...ți-e dor de mine</b>
+    <p class="scrisoare-text">{{Mesajul tău}}</p></div>
+  <div class="card scrisoare"><b>✉️ ...ai nevoie să râzi</b>
+    <p class="scrisoare-text">{{O glumă de-a voastră}}</p></div>
+  <div class="card scrisoare"><b>✉️ ...nu poți dormi</b>
+    <p class="scrisoare-text">{{Mesajul tău}}</p></div>
+</section>
+
+<!-- ================= 6. CAMERA FINALĂ ================= -->
+<section id="finala" class="ecran">
+  <button type="button" class="inapoi">← Înapoi</button>
+  <h2>🎁 Ultima surpriză</h2>
+  <div class="card centru">
+    <p>{{Mesajul principal — ce simți, de ce contează ea pentru tine}}</p>
+    <br>
+    <p><b>{{Anunțul cadoului fizic — ex: Pregătește-te, sâmbătă mergem la...}}</b></p>
+  </div>
+</section>
+
+<script>
+(function () {
+  // ======== SETĂRI GENERALE ========
+  const PAROLA = "01.01.2024";
+  const INTREBARI = [
+    { q: "{{Întrebarea 1}}", variante: ["{{A}}", "{{B}}", "{{C}}"], corect: 0 },
+    { q: "{{Întrebarea 2}}", variante: ["{{A}}", "{{B}}", "{{C}}"], corect: 1 },
+    { q: "{{Întrebarea 3}}", variante: ["{{A}}", "{{B}}", "{{C}}"], corect: 2 }
+  ];
+
+  // ======== HARTA ========
+  // PRIMUL DRUM — singurul traseu desenat pe hartă (animat)
+  // LOCURILE — doar puncte pe hartă; ea apasă pe ele și vede pozele.
+  // poze: pune fișierele în folderul "poze/" și scrie numele lor în listă,
+  //       ex: poze: ["poze/sibiu1.jpg", "poze/sibiu2.jpg"]
+  // text: opțional — lasă "" dacă vrei doar poze.
+  const LOCURI = [
+    // ---- primul drum ----
+    { nume:"Găești",     lon:25.32, lat:44.72, ico:"⭐", titlu:"Aici a început totul",
+      text:"{{De aici am plecat spre tine...}}", poze:[], lbl:"dr" },
+    { nume:"Pitești",    lon:24.87, lat:44.86, ico:"🚉", mijloc:"tren", titlu:"Cu trenul până la Pitești",
+      text:"{{Ce simțeai pe drum?}}", poze:[], lbl:"st" },
+    { nume:"Mioveni",    lon:24.94, lat:44.96, ico:"❤️", mijloc:"microbuz", titlu:"Prima noastră întâlnire",
+      data:"01.08.2020", text:"{{Ce îți amintești din prima clipă în care ai văzut-o}}", poze:[], lbl:"sus" },
+    // ---- locurile noastre (doar puncte) ----
+    { nume:"Sibiu",      lon:24.15, lat:45.79, ico:"🏛️", titlu:"Sibiu",      text:"", poze:[], lbl:"st" },
+    { nume:"Costinești", lon:28.64, lat:43.95, ico:"🌊", titlu:"Costinești", text:"", poze:[], lbl:"st" },
+    { nume:"Vama Veche", lon:28.57, lat:43.75, ico:"🏖️", titlu:"Vama Veche", text:"", poze:[], lbl:"st" },
+    { nume:"Brașov",     lon:25.59, lat:45.65, ico:"🏔️", titlu:"Brașov",     text:"", poze:[], lbl:"dr" },
+    { nume:"Sighișoara", lon:24.79, lat:46.22, ico:"🏰", titlu:"Sighișoara", text:"", poze:[], lbl:"sus" },
+    { nume:"Alba Iulia", lon:23.58, lat:46.07, ico:"🛡️", titlu:"Alba Iulia", text:"", poze:[], lbl:"sus" },
+    { nume:"Timișoara",  lon:21.23, lat:45.75, ico:"🌹", titlu:"Timișoara",  text:"", poze:[], lbl:"sus" }
+  ];
+  const NR_TRASEU = 3; // primele 3 locuri formează primul drum
+  const DUPA_DRUM = { titlu:"Și de aici, povestea a luat-o pe hartă… 🗺️",
+    text:"Atinge fiecare loc ca să-l descoperi ❤️" };
+  // =================================================================
+
+  const arata = id => {
+    document.querySelectorAll(".ecran").forEach(e => e.classList.remove("activ"));
+    document.getElementById(id).classList.add("activ");
+    window.scrollTo(0, 0);
+  };
+  const inimi = n => {
+    for (let i = 0; i < n; i++) setTimeout(() => {
+      const h = document.createElement("div");
+      h.className = "inima"; h.textContent = ["❤️","💖","💕","🌸"][i % 4];
+      h.style.left = Math.random() * 95 + "vw";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 4000);
+    }, i * 120);
+  };
+
+  // ---------- Parolă ----------
+  const norm = s => s.trim().toLowerCase().replace(/\s+/g, "");
+  function intra() {
+    const v = document.getElementById("parola").value;
+    if (norm(v) === norm(PAROLA)) { inimi(25); arata("meniu"); }
+    else document.getElementById("eroareParola").textContent = "Hmm, nu chiar... mai încearcă 😄";
+  }
+  document.getElementById("btnIntra").addEventListener("click", intra);
+  document.getElementById("parola").addEventListener("keydown", e => { if (e.key === "Enter") intra(); });
+
+  // ---------- Navigare ----------
+  document.querySelectorAll(".usa[data-merge]").forEach(u =>
+    u.addEventListener("click", () => arata(u.dataset.merge)));
+  document.querySelectorAll(".inapoi").forEach(b => b.addEventListener("click", () => arata("meniu")));
+  let finalaDeblocata = false;
+  document.getElementById("usaFinala").addEventListener("click", () => {
+    if (finalaDeblocata) { arata("finala"); inimi(40); }
+  });
+
+  // ---------- Scrisori ----------
+  document.querySelectorAll(".scrisoare").forEach(s =>
+    s.addEventListener("click", () => s.classList.toggle("deschisa")));
+
+  // ---------- Quiz ----------
+  let idx = 0, scor = 0;
+  const card = document.getElementById("quizCard");
+  function randeaza() {
+    if (idx >= INTREBARI.length) {
+      card.innerHTML = `<p class="centru"><b>Scor: ${scor}/${INTREBARI.length}</b></p>
+        <p class="centru" style="margin-top:8px">Ai deblocat camera finală! 🎁</p>`;
+      finalaDeblocata = true;
+      const u = document.getElementById("usaFinala");
+      u.classList.remove("blocat");
+      u.innerHTML = "<span>🎁</span>Camera finală";
+      inimi(20);
+      return;
+    }
+    const it = INTREBARI[idx];
+    card.innerHTML = `<p style="margin-bottom:10px"><b>${idx + 1}. ${it.q}</b></p>`;
+    it.variante.forEach((v, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "raspuns"; b.textContent = v;
+      b.addEventListener("click", () => {
+        if (i === it.corect) { scor++; b.style.background = "#c8f7d4"; }
+        else b.style.background = "#ffd1d1";
+        setTimeout(() => { idx++; randeaza(); }, 600);
+      });
+      card.appendChild(b);
+    });
+  }
+  randeaza();
+
+  // =================================================================
+  //                         HARTA DE BASM
+  // =================================================================
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 1054, H = 770;
+  const P = (lon, lat) => [(lon - 19.6) * 97.6, (48.6 - lat) * 140];
+  const el = (tag, attrs, parent) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  };
+  const pts = arr => arr.map(([lo, la]) => P(lo, la).map(v => v.toFixed(1)).join(",")).join(" ");
+  const linie = arr => "M" + arr.map(([lo, la]) => P(lo, la).map(v => v.toFixed(1)).join(",")).join(" L");
+
+  const GRANITA = [
+    [20.26,46.12],[20.73,46.18],[21.18,46.30],[21.26,46.41],[21.30,46.62],[21.44,46.69],[21.60,46.86],
+    [21.78,47.11],[21.95,47.37],[22.01,47.51],[22.28,47.73],[22.43,47.75],[22.71,47.88],[22.88,47.95],
+    [23.14,48.10],[23.50,47.99],[23.80,47.98],[24.00,47.96],[24.40,47.95],[24.66,47.85],[24.88,47.74],
+    [25.20,47.89],[25.50,47.93],[25.80,47.94],[26.10,47.99],[26.33,48.18],[26.62,48.26],[26.80,48.24],
+    [27.23,47.83],[27.55,47.48],[27.80,47.20],[28.10,46.98],[28.23,46.66],[28.25,46.43],[28.13,46.07],
+    [28.10,45.60],[28.20,45.47],[28.70,45.24],[29.00,45.36],[29.40,45.43],[29.70,45.25],[29.68,45.05],
+    [29.55,44.82],[28.99,44.68],[28.80,44.45],[28.65,44.17],[28.62,43.95],[28.59,43.81],[28.58,43.74],
+    [28.00,43.85],[27.40,44.01],[27.03,44.15],[26.12,43.98],[25.97,43.88],[25.37,43.65],[24.87,43.75],
+    [24.50,43.77],[23.40,43.85],[22.94,43.99],[22.68,44.22],[22.45,44.47],[22.70,44.55],[22.66,44.63],
+    [22.40,44.72],[22.15,44.48],[21.65,44.67],[21.38,44.81],[21.36,45.00],[21.48,45.18],[21.08,45.30],
+    [20.80,45.48],[20.76,45.75],[20.36,45.98]
+  ];
+  const DUNAREA = [
+    [21.38,44.81],[21.65,44.67],[22.15,44.48],[22.40,44.72],[22.66,44.63],[22.70,44.55],[22.45,44.47],
+    [22.68,44.22],[22.94,43.99],[23.40,43.85],[24.50,43.77],[24.87,43.75],[25.37,43.65],[25.97,43.88],
+    [26.12,43.98],[27.03,44.15],[27.40,44.20],[28.03,44.34],[27.95,44.68],[27.90,45.00],[27.97,45.27],
+    [28.05,45.43],[28.40,45.35],[28.80,45.18],[29.20,45.18],[29.65,45.16]
+  ];
+  const COASTA = [
+    [29.70,45.25],[29.68,45.05],[29.55,44.82],[28.99,44.68],[28.80,44.45],[28.65,44.17],[28.62,43.95],
+    [28.59,43.81],[28.58,43.74],[28.60,43.40],[28.10,43.10]
+  ];
+  const CARPATI = [
+    [[24.0,47.75],[24.6,47.6],[25.1,47.45],[25.5,47.2],[25.8,46.85],[26.0,46.45],[26.2,46.05],
+     [26.1,45.75],[25.7,45.5],[25.2,45.45],[24.6,45.42],[24.0,45.45],[23.4,45.38],[22.9,45.3],
+     [22.6,45.15],[22.3,45.0]],
+    [[22.4,46.9],[22.8,46.65],[22.9,46.4],[22.8,46.1]]
+  ];
+
+  const svg = document.getElementById("harta");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const defs = el("defs", {}, svg);
+  defs.innerHTML = `
+    <radialGradient id="perg" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#fbf0d4"/><stop offset="70%" stop-color="#ecd3a0"/>
+      <stop offset="100%" stop-color="#b98b4e"/></radialGradient>
+    <linearGradient id="tara" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7d9a6"/><stop offset="100%" stop-color="#d9c58a"/></linearGradient>
+    <filter id="tremur"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/>
+      <feDisplacementMap id="dispTremur" in="SourceGraphic" scale="4"/></filter>
+    <filter id="margini"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="9"/>
+      <feDisplacementMap in="SourceGraphic" scale="18"/></filter>
+    <pattern id="valuri" width="46" height="26" patternUnits="userSpaceOnUse">
+      <path d="M4 14 q6 -7 12 0 t12 0" fill="none" stroke="#5e8aa0" stroke-width="1.6" opacity=".55"/></pattern>
+    <clipPath id="clipHarta"><rect x="22" y="22" width="${W-44}" height="${H-44}" rx="14"/></clipPath>`;
+  const disp = document.getElementById("dispTremur");
+
+  el("rect", { x:-10, y:-10, width:W+20, height:H+20, fill:"#7a4f25" }, svg);
+  el("rect", { x:10, y:10, width:W-20, height:H-20, rx:18, fill:"url(#perg)", filter:"url(#margini)" }, svg);
+
+  const gClip = el("g", { "clip-path":"url(#clipHarta)" }, svg);
+  const gCam = el("g", {}, gClip);
+  gCam.style.opacity = 0; gCam.style.transition = "opacity 1.2s"; gCam.style.pointerEvents = "none";
+
+  const LIN = [], ICO = [], TXT = [], ETICH = [];
+  const lin = (e, sw, dash) => { LIN.push({ e, sw, dash }); return e; };
+  const ico = (e, x, y, s, exp) => { const o = { e, x, y, s, exp }; ICO.push(o); return o; };
+  const fnt = (e, fs, exp) => { TXT.push({ e, fs, exp }); return e; };
+
+  const seaPts = [[2000, P(0,45.25)[1]], ...COASTA.map(c => P(c[0], c[1])), P(28.1,41.5), [2000,1500]];
+  const seaStr = seaPts.map(p => p.join(",")).join(" ");
+  el("polygon", { points: seaStr, fill:"#bcd3d0", opacity:".75" }, gCam);
+  el("polygon", { points: seaStr, fill:"url(#valuri)" }, gCam);
+
+  lin(el("polygon", { points: pts(GRANITA), fill:"url(#tara)", stroke:"#6b4423",
+    "stroke-linejoin":"round", filter:"url(#tremur)" }, gCam), 3);
+  lin(el("polygon", { points: pts(GRANITA), fill:"none", stroke:"#6b4423", opacity:".5" }, gCam), 1, [2,5]);
+
+  lin(el("path", { d: linie(DUNAREA), fill:"none", stroke:"#5e8aa0", "stroke-linecap":"round",
+    "stroke-linejoin":"round", opacity:".85" }, gCam), 5);
+
+  CARPATI.forEach(lant => {
+    const pp = lant.map(c => P(c[0], c[1]));
+    for (let i = 0; i < pp.length - 1; i++) {
+      const [x1,y1] = pp[i], [x2,y2] = pp[i+1];
+      const n = Math.max(1, Math.round(Math.hypot(x2-x1, y2-y1) / 22));
+      for (let k = 0; k < n; k++) {
+        const t = k / n, x = x1 + (x2-x1)*t, y = y1 + (y2-y1)*t;
+        const s = 0.8 + ((i*7 + k*3) % 5) * 0.12;
+        const g = el("g", {}, gCam);
+        el("path", { d:"M-13,6 L0,-14 L13,6 Z", fill:"#a98a5c", stroke:"#5b3a1a", "stroke-width":1.5, "stroke-linejoin":"round" }, g);
+        el("path", { d:"M0,-14 L13,6 L4,6 Z", fill:"#8a6c42" }, g);
+        el("path", { d:"M-4.5,-7 L0,-14 L4.5,-7 L1.5,-9 L-1.5,-6.5 Z", fill:"#fffaf0" }, g);
+        ico(g, x, y, s, 0.6);
+      }
+    }
+  });
+
+  const txt = (x, y, s, size, extra = {}, parent = gCam, exp = 0.8) => {
+    const t = el("text", Object.assign({ x, y, "text-anchor":"middle", "font-family":"Georgia,serif",
+      "font-style":"italic", fill:"#7a5230", opacity:".75" }, extra), parent);
+    t.textContent = s;
+    if (parent === gCam) fnt(t, size, exp); else t.setAttribute("font-size", size);
+    return t;
+  };
+  txt(...P(20.7,47.5), "Ungaria", 20);
+  txt(...P(25.2,48.4), "Ucraina", 20);
+  txt(...P(29.1,47.0), "Rep. Moldova", 18);
+  txt(...P(25.5,43.4), "Bulgaria", 20);
+  txt(...P(20.5,44.6), "Serbia", 18);
+  txt(...P(29.6,44.1), "Marea Neagră", 20, { fill:"#2f5d70" });
+  txt(...P(23.9,44.05), "Dunărea", 15, { fill:"#2f5d70" });
+  txt(...P(24.3,47.05), "ROMÂNIA", 34, { "font-style":"normal", "letter-spacing":"10", opacity:".35" });
+  const emo = (lon, lat, e, size) => { const [x,y] = P(lon,lat);
+    const t = el("text", { x, y, "text-anchor":"middle" }, gCam); t.textContent = e; fnt(t, size, 0.7); };
+  emo(29.75, 43.45, "🐙", 30); emo(29.85, 44.75, "⛵", 26); emo(23.0, 47.1, "🌲", 20); emo(26.9, 46.8, "🌲", 20);
+  emo(26.9, 44.6, "🌾", 20); emo(22.0, 46.0, "🌾", 18);
+
+  const STIL = {
+    tren:     { culoare:"#3b2a1a", eticheta:"Tren",     emoji:"🚂" },
+    microbuz: { culoare:"#d9822b", eticheta:"Microbuz", emoji:"🚐", dash:[7,5] }
+  };
+  const N = LOCURI.length;
+  const XY = LOCURI.map(o => P(o.lon, o.lat));
+  const curba = (a, b, i) => {
+    const mx = (a[0]+b[0])/2, my = (a[1]+b[1])/2, dx = b[0]-a[0], dy = b[1]-a[1];
+    const k = 0.14 * (i % 2 ? 1 : -1);
+    return `M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx - dy*k).toFixed(1)},${(my + dx*k).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+  };
+  const gTraseu = el("g", {}, gCam);
+  const segmente = [];
+  for (let i = 1; i < NR_TRASEU; i++) {
+    const d = curba(XY[i-1], XY[i], i), stil = LOCURI[i].mijloc;
+    const m = el("mask", { id:"m"+i, maskUnits:"userSpaceOnUse", x:-2000, y:-2000, width:6000, height:6000 }, defs);
+    const rev = lin(el("path", { d, fill:"none", stroke:"#fff", "stroke-linecap":"round" }, m), 26);
+    const g = el("g", { mask:`url(#m${i})` }, gTraseu);
+    let baza;
+    if (stil === "tren") {
+      baza = lin(el("path", { d, fill:"none", stroke:"#3b2a1a" }, g), 2.2);
+      lin(el("path", { d, fill:"none", stroke:"#3b2a1a" }, g), 9, [1.8,5]);
+    } else {
+      const s = STIL[stil];
+      baza = lin(el("path", { d, fill:"none", stroke:s.culoare, "stroke-linecap":"round" }, g), 3.5, s.dash);
+    }
+    const L = rev.getTotalLength();
+    rev.style.strokeDasharray = L; rev.style.strokeDashoffset = L;
+    segmente[i] = { rev, baza, L };
+  }
+
+  const gOpriri = el("g", {}, gCam);
+  const noduri = [];
+  LOCURI.forEach((o, i) => {
+    const g = el("g", { class:"oprire" + (i >= NR_TRASEU ? " ascuns" : ""), tabindex:0, role:"button",
+      "aria-label":o.nume }, gOpriri);
+    el("circle", { class:"halou", r:10, fill:"none", stroke:"#c0392b", "stroke-width":3, opacity:0 }, g);
+    el("circle", { class:"punct", r:9, fill:"#f3e2bd", stroke:"#4a2c10", "stroke-width":2.5 }, g);
+    el("circle", { r:24, fill:"transparent" }, g);
+    el("text", { y:-14, "text-anchor":"middle", "font-size":22 }, g).textContent = o.ico;
+    const pos = { dr:[14,6,"start"], st:[-14,6,"end"], sus:[0,-38,"middle"] }[o.lbl] || [14,6,"start"];
+    const t = el("text", { x:pos[0], y:pos[1], "text-anchor":pos[2], "font-size":17 }, g);
+    t.textContent = o.nume;
+    if (i < 2) ETICH.push({ e:t, minK:2.5 });
+    ico(g, XY[i][0], XY[i][1], 1, 1);
+    const sel = () => deschideLoc(i);
+    g.addEventListener("click", sel);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel(); } });
+    noduri[i] = g;
+  });
+
+  const gCal = el("g", { "pointer-events":"none", opacity:0 }, gCam);
+  const calText = el("text", { "font-size":26, "text-anchor":"middle", "dominant-baseline":"central", y:-4 }, gCal);
+  const cal = ico(gCal, 0, 0, 1, 1);
+
+  const [rx, ry] = P(29.75, 47.95);
+  el("g", { transform:`translate(${rx},${ry})` }, svg).innerHTML = `
+    <circle r="40" fill="#f3e2bdcc" stroke="#6b4423" stroke-width="1.5"/>
+    <circle r="33" fill="none" stroke="#6b4423" stroke-width=".8" stroke-dasharray="2 3"/>
+    <path d="M0,-48 L7,0 L0,48 L-7,0 Z" fill="#6b4423"/>
+    <path d="M-48,0 L0,-7 L48,0 L0,7 Z" fill="#a17646"/>
+    <path d="M0,-48 L7,0 L-7,0 Z" fill="#c0392b"/>
+    <text y="-54" text-anchor="middle" font-family="Georgia" font-weight="700" font-size="16" fill="#4a2c10">N</text>`;
+  const [tx, ty] = P(21.9, 48.25);
+  el("g", { transform:`translate(${tx},${ty})` }, svg).innerHTML = `
+    <path d="M-150,-26 h300 l-14,26 l14,26 h-300 l14,-26 z" fill="#f3e2bd" stroke="#6b4423" stroke-width="2"/>
+    <text y="7" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="21" fill="#4a2c10">Harta poveștii noastre</text>`;
+  const gGol = el("g", { class:"gol" }, svg);
+  txt(W/2, H/2 - 10, "O hartă încă nescrisă…", 34, { fill:"#6b4423", opacity:".8" }, gGol);
+  txt(W/2, H/2 + 34, "✨ apasă „Pornește călătoria”", 22, { fill:"#8a5a2b", opacity:".8" }, gGol);
+
+  document.getElementById("hLegenda").innerHTML = `
+    <span><svg width="36" height="12"><line x1="2" y1="6" x2="34" y2="6" stroke="#3b2a1a" stroke-width="2"/><line x1="2" y1="6" x2="34" y2="6" stroke="#3b2a1a" stroke-width="9" stroke-dasharray="2 5"/></svg>🚂 Tren</span>
+    <span><svg width="36" height="12"><line x1="2" y1="6" x2="34" y2="6" stroke="#d9822b" stroke-width="3.5" stroke-dasharray="7 5"/></svg>🚐 Microbuz</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#f3e2bd" stroke="#4a2c10" stroke-width="2"/></svg>Loc de descoperit</span>
+    <span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#c0392b" stroke="#4a2c10" stroke-width="2"/></svg>Loc descoperit</span>`;
+
+  const cam = { cx:W/2, cy:H/2, k:1 };
+  const KMAX = 5;
+  const trIco = o => o.e.setAttribute("transform",
+    `translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) scale(${(o.s * Math.pow(cam.k, -o.exp)).toFixed(4)})`);
+  function aplica() {
+    const k = cam.k;
+    gCam.setAttribute("transform", `translate(${W/2} ${H/2}) scale(${k.toFixed(4)}) translate(${(-cam.cx).toFixed(2)} ${(-cam.cy).toFixed(2)})`);
+    LIN.forEach(o => {
+      o.e.setAttribute("stroke-width", (o.sw / k).toFixed(3));
+      if (o.dash) o.e.setAttribute("stroke-dasharray", o.dash.map(v => (v / k).toFixed(3)).join(" "));
+    });
+    ICO.forEach(trIco);
+    TXT.forEach(o => o.e.setAttribute("font-size", (o.fs * Math.pow(k, -o.exp)).toFixed(2)));
+    ETICH.forEach(o => o.e.style.display = k >= o.minK ? "" : "none");
+    disp.setAttribute("scale", (4 / k).toFixed(3));
+  }
+  const limiteaza = c => {
+    c.k = Math.min(Math.max(c.k, 1), KMAX);
+    const hw = W / (2*c.k), hh = H / (2*c.k);
+    c.cx = Math.min(Math.max(c.cx, hw), W - hw);
+    c.cy = Math.min(Math.max(c.cy, hh), H - hh);
+    return c;
+  };
+  function incadrare(ids) {
+    const xs = ids.map(i => XY[i][0]), ys = ids.map(i => XY[i][1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const k = Math.min(W * 0.6 / Math.max(x1 - x0, 1), H * 0.5 / Math.max(y1 - y0, 1));
+        return limiteaza({ cx:(x0 + x1) / 2, cy:(y0 + y1) / 2, k });
+  }
+  const INTREG = { cx:W/2, cy:H/2, k:1 };
+  let zborId = 0;
+  function zboara(t, ms) {
+    const id = ++zborId, a = { ...cam }, t0 = performance.now();
+    return new Promise(res => {
+      const f = now => {
+        if (id !== zborId) return res();
+        const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+        cam.k = Math.exp(Math.log(a.k) + (Math.log(t.k) - Math.log(a.k)) * e);
+        cam.cx = a.cx + (t.cx - a.cx) * e;
+        cam.cy = a.cy + (t.cy - a.cy) * e;
+        aplica();
+        if (p < 1) requestAnimationFrame(f); else res();
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  async function zboaraSpre(t) {
+    const dx = Math.abs(t.cx - cam.cx), dy = Math.abs(t.cy - cam.cy);
+    const kMij = Math.min(W * 0.7 / Math.max(dx, 1), H * 0.7 / Math.max(dy, 1));
+    if (kMij < Math.min(cam.k, t.k) * 0.8) {
+      await zboara(limiteaza({ cx:(t.cx + cam.cx) / 2, cy:(t.cy + cam.cy) / 2, k:kMij }), 900);
+      await zboara(t, 1000);
+    } else await zboara(t, 1300);
+  }
+
+  const bilet = document.getElementById("hBilet");
+  const btnPlay = document.getElementById("hPlay"), btnTot = document.getElementById("hTot");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+  const asteapta = ms => new Promise(r => setTimeout(r, ms));
+  const vizitate = new Set();
+
+  function contor() {
+    const total = N - NR_TRASEU;
+    let n = 0; for (let i = NR_TRASEU; i < N; i++) if (vizitate.has(i)) n++;
+    return n === total ? "Ai descoperit toate locurile! 🎉" : `Locuri descoperite: ${n} din ${total}`;
+  }
+  function arataBilet(i) {
+    const o = LOCURI[i], m = o.mijloc ? STIL[o.mijloc] : null;
+    const poze = o.poze && o.poze.length
+      ? o.poze.map(p => `<img src="${esc(p)}" alt="${esc(o.nume)}" loading="lazy">`).join("")
+      : `<div class="lipsa">📷<br>pozele vin curând</div>`;
+    bilet.innerHTML = `
+      <div class="pas">${i < NR_TRASEU ? `Primul drum · ${i + 1} din ${NR_TRASEU}` : esc(contor())}</div>
+      <h3>${o.ico} ${esc(o.titlu)}</h3>
+      ${m ? `<div class="mijloc">${m.emoji} Cu ${m.eticheta.toLowerCase()}</div>` : ""}
+      ${o.data ? `<div class="data">📅 ${esc(o.data)}</div>` : ""}
+      ${o.text ? `<p style="white-space:pre-line">${esc(o.text)}</p>` : ""}
+      <div class="galerie">${poze}</div>`;
+    bilet.querySelectorAll(".galerie img").forEach(img => {
+      img.addEventListener("error", () => {
+        const d = document.createElement("div"); d.className = "lipsa";
+        d.textContent = "📷 poza nu a fost găsită"; img.replaceWith(d);
+      });
+      img.addEventListener("click", () => deschideLightbox(img.src));
+    });
+    if (o.data) inimi(18);
+  }
+
+  const lb = document.getElementById("lightbox"), lbImg = document.getElementById("lbImg");
+  function deschideLightbox(src) { lbImg.src = src; lb.classList.add("deschis"); }
+  const inchideLb = () => lb.classList.remove("deschis");
+  document.getElementById("lbInchide").addEventListener("click", inchideLb);
+  lb.addEventListener("click", e => { if (e.target === lb) inchideLb(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") inchideLb(); });
+
+  let token = 0, pornit = false, ruleaza = false;
+
+  function setSegment(i, vizibil, animat) {
+    const s = segmente[i];
+    s.rev.style.transition = animat ? "stroke-dashoffset 1.6s ease-in-out" : "none";
+    s.rev.style.strokeDashoffset = vizibil ? 0 : s.L;
+  }
+  function mutaCalator(i) {
+    const s = segmente[i];
+    calText.textContent = STIL[LOCURI[i].mijloc].emoji;
+    const L = s.baza.getTotalLength(), t0 = performance.now();
+    const pas = now => {
+      const t = Math.min(1, (now - t0) / 1600), e = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+      const p = s.baza.getPointAtLength(L * e);
+      cal.x = p.x; cal.y = p.y; trIco(cal);
+      gCal.setAttribute("opacity", t < 1 ? 1 : 0);
+      if (t < 1) requestAnimationFrame(pas);
+    };
+    requestAnimationFrame(pas);
+  }
+  const curent = i => noduri.forEach((g, k) => g.classList.toggle("curent", k === i));
+
+  async function apareHarta() {
+    pornit = true;
+    gGol.style.opacity = 0;
+    gCam.style.opacity = 1; gCam.style.pointerEvents = "auto";
+    await asteapta(1300);
+  }
+  function arataLocurile() {
+    for (let i = NR_TRASEU; i < N; i++) {
+      setTimeout(() => {
+        noduri[i].classList.remove("ascuns");
+        if (!vizitate.has(i)) noduri[i].classList.add("nou");
+      }, (i - NR_TRASEU) * 250);
+    }
+  }
+  async function calatorie() {
+    const tk = ++token; ruleaza = true;
+    btnPlay.textContent = "⏳ Călătorim..."; btnPlay.disabled = true; btnTot.disabled = true;
+    if (!pornit) { await apareHarta(); if (tk !== token) return; }
+    for (let i = 1; i < NR_TRASEU; i++) setSegment(i, false, false);
+    for (let i = 0; i < NR_TRASEU; i++) noduri[i].classList.remove("vizitat");
+    curent(-1);
+
+    await zboaraSpre(incadrare([0])); if (tk !== token) return;
+    noduri[0].classList.add("vizitat"); curent(0); arataBilet(0);
+    await asteapta(2600); if (tk !== token) return;
+
+    for (let i = 1; i < NR_TRASEU; i++) {
+      curent(-1);
+      await zboaraSpre(incadrare([i - 1, i])); if (tk !== token) return;
+      setSegment(i, true, true); mutaCalator(i);
+      await asteapta(1650); if (tk !== token) return;
+      noduri[i].classList.add("vizitat"); curent(i); arataBilet(i);
+      await asteapta(i === NR_TRASEU - 1 ? 4200 : 2600); if (tk !== token) return;
+    }
+
+    curent(-1);
+    await zboara(INTREG, 2000); if (tk !== token) return;
+    arataLocurile();
+    bilet.innerHTML = `<div class="pas">${esc(contor())}</div>
+      <h3>${esc(DUPA_DRUM.titlu)}</h3><p>${esc(DUPA_DRUM.text)}</p>`;
+    ruleaza = false;
+    btnPlay.textContent = "🔁 Reia primul drum"; btnPlay.disabled = false; btnTot.disabled = false;
+  }
+
+  async function deschideLoc(i) {
+    if (ruleaza) return;
+    const tk = ++token;
+    if (i >= NR_TRASEU) {
+      vizitate.add(i);
+      noduri[i].classList.remove("nou"); noduri[i].classList.add("vizitat");
+    }
+    curent(i);
+    const tinta = i < NR_TRASEU ? incadrare([0, 1, 2]) : limiteaza({ cx:XY[i][0], cy:XY[i][1], k:3 });
+    await zboaraSpre(tinta); if (tk !== token) return;
+    arataBilet(i);
+    if (i >= NR_TRASEU && vizitate.size === N - NR_TRASEU) inimi(30);
+  }
+
+  btnPlay.addEventListener("click", () => { if (!ruleaza) calatorie(); });
+  btnTot.addEventListener("click", async () => {
+    if (ruleaza) return;
+    const tk = ++token; curent(-1);
+    await zboara(INTREG, 1500); if (tk !== token) return;
+    bilet.innerHTML = `<div class="pas">${esc(contor())}</div>
+      <h3>${esc(DUPA_DRUM.titlu)}</h3><p>${esc(DUPA_DRUM.text)}</p>`;
+  });
+
+  aplica();
+})();
+</script>
+</body>
+</html>
