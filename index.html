@@ -350,6 +350,59 @@
   @media (prefers-reduced-motion: reduce) {
     #harta .unde circle, #harta .inima-h { animation:none; }
   }
+  /* ===== BUBDLE ===== */
+  .camera.joc { --a:#7fcfa8; --b:#d9f3e6; --t:#2f7a5a; }
+  #bubdle.ecran { max-width:560px; }
+  .bd-titlu { display:flex; justify-content:center; gap:6px; margin:4px 0 16px; }
+  .bd-titlu span { width:42px; height:42px; display:flex; align-items:center; justify-content:center;
+    border-radius:10px; font-family:Georgia,serif; font-size:1.35rem; font-weight:700; color:#fff;
+    box-shadow:0 4px 10px #0000001a; animation:bdLitera .6s cubic-bezier(.2,.8,.3,1.3) both; }
+  .bd-titlu span:nth-child(odd) { background:#5cb87a; }
+  .bd-titlu span:nth-child(even) { background:#e8b84a; }
+  .bd-titlu span:nth-child(1){animation-delay:.05s} .bd-titlu span:nth-child(2){animation-delay:.12s}
+  .bd-titlu span:nth-child(3){animation-delay:.19s} .bd-titlu span:nth-child(4){animation-delay:.26s}
+  .bd-titlu span:nth-child(5){animation-delay:.33s} .bd-titlu span:nth-child(6){animation-delay:.4s}
+  @keyframes bdLitera { from { transform:rotateX(90deg); opacity:0; } }
+  .bd-tabs { display:flex; gap:4px; background:#ffffffa6; border-radius:999px; padding:4px; margin-bottom:14px; }
+  .bd-tab { flex:1; background:transparent; color:#6a4a58; padding:10px 12px; }
+  .bd-tab.activ { background:#fff; color:#2f7a5a; box-shadow:0 3px 10px #0000001a; }
+  .bd-tab:focus-visible { outline:3px solid #7fcfa8; outline-offset:2px; }
+  .bd-panou { background:#ffffffd9; border-radius:22px; padding:18px; box-shadow:0 10px 30px #b0577a1a; }
+  .bd-top { display:flex; justify-content:space-between; align-items:center; font-size:.78rem;
+    letter-spacing:.12em; text-transform:uppercase; color:#8a6a76; margin-bottom:12px; }
+  .zoom-cadru { position:relative; aspect-ratio:1; border-radius:18px; overflow:hidden; background:#2b2522;
+    box-shadow:inset 0 0 0 1px #0000001a; user-select:none; -webkit-user-select:none; }
+  .zoom-cadru img { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none;
+    transform:scale(var(--z,6)); transition:transform 1s cubic-bezier(.3,.8,.3,1); }
+  .zoom-cadru .lipsa-foto { position:absolute; inset:0; }
+  .zoom-cadru .lupa { position:absolute; left:10px; bottom:10px; background:#000000a0; color:#fff;
+    font-size:.75rem; padding:4px 10px; border-radius:999px; }
+  .emoji-rand { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; padding:8px 0 4px; }
+  .emoji-rand figure { display:flex; flex-direction:column; align-items:center; gap:6px; width:52px; margin:0; }
+  .emoji-rand .slot { width:50px; height:50px; display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; background:#fff; border-radius:14px; box-shadow:0 4px 12px #0000001a; }
+  .emoji-rand .slot.ascuns { background:#f6eaf0; color:#d3aebd; font-size:1.3rem; font-family:Georgia,serif; box-shadow:none; }
+  .emoji-rand .slot.nou { animation:bdPop .55s cubic-bezier(.2,.9,.3,1.4); }
+  @keyframes bdPop { from { transform:scale(.2) rotate(-25deg); opacity:0; } }
+  .emoji-rand figcaption { font-size:.66rem; line-height:1.25; text-align:center; color:#8a6a76; animation:apare .5s ease both; }
+  .bd-form { display:flex; gap:8px; margin-top:16px; }
+  .bd-input { flex:1; min-width:0; font:inherit; padding:12px 14px; border-radius:14px; border:2px solid #d9e9e0;
+    background:#fff; color:var(--text); }
+  .bd-input:focus { outline:none; border-color:#7fcfa8; }
+  .bd-form button { background:#2f7a5a; padding:12px 18px; }
+  .bd-sug { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; min-height:0; }
+  .bd-sug button { background:#eef8f2; color:#2f7a5a; font-weight:500; padding:7px 12px; font-size:.9rem; }
+  .bd-greseli { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
+  .bd-greseli span { background:#ffe0e0; color:#a33; text-decoration:line-through; font-size:.85rem;
+    padding:5px 10px; border-radius:999px; animation:scutura .4s; }
+  .bd-mesaj { min-height:1.5em; margin-top:12px; text-align:center; font-style:italic; color:#8a4a62; }
+  .bd-mesaj.bine { color:#2f7a4a; font-style:normal; font-size:1.2rem; font-weight:700; }
+  .bd-actiuni { display:flex; justify-content:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .bd-actiuni .sec { background:#fff; color:#8a6a76; border:2px solid #eadde3; }
+  .bd-final { text-align:center; padding:10px 0; animation:apare .5s ease; }
+  .bd-final b { display:block; font-family:Georgia,serif; font-weight:400; font-size:2.6rem; color:#2f7a5a; }
+  .bd-final p { color:#6a4a58; margin:8px 0 16px; }
+  
 </style>
 </head>
 <body>
@@ -392,6 +445,14 @@
         <svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5V20"/></svg>
       </span>
       <span class="cam-text"><small>03</small><b>Poezii</b><i>scrise din suflet pentru suflet</i></span>
+      <span class="cam-sag" aria-hidden="true">→</span>
+      <span class="vazut">❤ deschisă</span>
+    </button>
+        <button type="button" class="camera joc" data-merge="bubdle" style="--i:3">
+      <span class="cam-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M15.5 15.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.9.6-.9 1.1v.3M17 20.2v.1"/></svg>
+      </span>
+      <span class="cam-text"><small>04</small><b>Bubdle</b><i>ghicește din zoom și emoji</i></span>
       <span class="cam-sag" aria-hidden="true">→</span>
       <span class="vazut">❤ deschisă</span>
     </button>
@@ -477,7 +538,17 @@
   </div>
   <div class="cuprins" id="cuprins"></div>
 </section>
-
+<!-- ================= 5. BUBDLE ================= -->
+<section id="bubdle" class="ecran">
+  <button type="button" class="inapoi">← Înapoi</button>
+  <div class="bd-titlu" aria-label="Bubdle"><span>B</span><span>U</span><span>B</span><span>D</span><span>L</span><span>E</span></div>
+  <div class="bd-tabs" role="tablist">
+    <button type="button" class="bd-tab activ" data-mod="zoom" role="tab" aria-selected="true">🔍 Zoom</button>
+    <button type="button" class="bd-tab" data-mod="emoji" role="tab" aria-selected="false">😶 Emoji</button>
+  </div>
+  <div class="bd-panou" id="bdZoom"></div>
+  <div class="bd-panou" id="bdEmoji" hidden></div>
+</section>
 <script>
 (function () {
   // ======== PAGINA PRINCIPALĂ ========
@@ -793,6 +864,7 @@ eu tot voi vedea Raiul în ochii tai.
     } else vazute.add(id);
     if (id === "poezii") deschidePoezie(poezieCurenta, false);
     if (id === "amintiri" && !pozaEl) arataPoza(0, 0);
+    if (id === "bubdle") initBubdle();
   }
 
   document.querySelectorAll(".camera[data-merge]").forEach(u =>
