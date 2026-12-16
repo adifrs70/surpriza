@@ -1658,7 +1658,224 @@ eu tot voi vedea Raiul în ochii tai.
     biletGeneral();
     await zboara(INTREG, 1500); if (tk !== token) return;
   });
+  // =================================================================
+  //                              BUBDLE
+  // =================================================================
+  // ---- Modul ZOOM: pozele din folderul "bubdle" ----
+  // nume — răspunsul corect (se acceptă cu sau fără diacritice, cu litere mari sau mici)
+  const BUBDLE_POZE = [
+    { src:"bubdle/aspergilius.jpg", nume:"Aspergilius" },
+    { src:"bubdle/breton.jpg",      nume:"Breton" },
+    { src:"bubdle/ceci.jpg",        nume:"Ceci" },
+    { src:"bubdle/cosul.jpg",       nume:"Cosul" },
+    { src:"bubdle/drona.jpg",       nume:"Drona" },
+    { src:"bubdle/felix.jpg",       nume:"Felix" },
+    { src:"bubdle/misha.jpg",       nume:"Misha" },
+    { src:"bubdle/oliver.jpg",      nume:"Oliver" },
+    { src:"bubdle/rita.jpg",        nume:"Rita" },
+    { src:"bubdle/toto.jpg",        nume:"Toto" },
+    { src:"bubdle/veveritele.jpg",  nume:"Veverițele" },
+    { src:"bubdle/zoe.jpg",         nume:"Zoe" }
+  ];
+  // ---- Modul EMOJI: persoane; emoji-urile apar pe rând, de la greu la ușor ----
+  const BUBDLE_EMOJI = [
+    { nume:"Bubul mare", e:[["🧛","Vladimir pe LoL"],["🍗","mănâncă mult"],["💨","flatulații"],["👃","nasul mare"],["🐻","mare și brunețel"]] },
+    { nume:"Bubul mic",  e:[["🌊","iubește marea"],["🩺","viitor medic"],["😈","face prostii"],["🤸","tumbe în apă"],["🤏","mică"]] },
+    { nume:"Dandelion",  e:[["🧔‍♂️","tată balcanic"],["🥃","rachiu"],["🩴","papucul educativ"],["🃏","solitaire"],["🌼","păpădia"]] },
+    { nume:"Edison",     e:[["🩴","tată balcanic"],["💻","calculatoare"],["🚗","îi place să conducă"],["🚆","CFR"],["💡","becul lui Edison"]] },
+    { nume:"July",       e:[["🫶","grijulie"],["🍲","te hrănește"],["🧪","inginer chimist"],["⚛️","cercetare nucleară"],["☀️","caldă ca iulie"]] },
+    { nume:"Nusi",       e:[["👀","băgăcioasă"],["🙅‍♀️","refuză…"],["🩺","…doctorii"],["📚","librăria"],["😱","panică din orice"]] },
+    { nume:"Dodo",       e:[["🎁","cadou de la bubul mic"],["💥","prostii"],["🔊","latră toată ziua"],["🖤","negru"],["🐦‍⬛","ciobănesc corb"]] },
+    { nume:"Rita",       e:[["😏","șmecheră"],["💅","sassy"],["🤏","mică"],["🐭","șoricar"],["🐶","cățel"]] },
+    { nume:"Raluca",     e:[["✊","drepturile omului"],["🪧","proteste"],["🌀","păr creț"],["📐","arhitect"],["👩‍🦱","brunetă cu păr creț"]] },
+    { nume:"Mau",        e:[["🥱","plictisitor"],["🥁","glume proaste"],["🗺️","geograf"],["🪑","IKEA"],["🌍","geograf, evident"]] },
+    { nume:"Sfăgău",     e:[["🛞","a treia roată"],["🎨","desenează"],["🖌️","pictează"],["🚿","…dușul?"],["🦨","nu se spală"]] },
+    { nume:"Carmen",     e:[["🙇‍♀️","people pleaser"],["🗣️","mahalagioaică"],["🪟","bârfa la geam"],["✂️","handmade"],["🧶","croșetat"]] },
+    { nume:"Muc",        e:[["😮‍💨","n-are chef"],["🎤","cântă"],["🙉","…noi nu vrem s-auzim"],["🎮","joacă pe calculator"],["🦛","hipopotamul din Călărași"]] }
+  ];
+  const RUNDE_ZOOM = 6;    // câte poze într-un joc (0 = toate)
+  const RUNDE_EMOJI = 6;   // câte persoane într-un joc (0 = toate)
+  const ZOOM_PASI = [6, 4.4, 3.3, 2.5, 1.9, 1.45, 1.15, 1];   // cât de mărită e poza după fiecare greșeală
+  const GRESELI_BD = [
+    "Nu. Încearcă din nou.",
+    "Hmm… suspect de greșit.",
+    "Bubul mare clatină din cap.",
+    "Aproape. Sau poate nu.",
+    "Nu chiar. Mai uită-te o dată."
+  ];
 
+  const normBd = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const amesteca = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function jocDle(root, cfg) {
+    const optiuni = cfg.iteme.map(o => o.nume);
+    let ordine = [], r = 0, ghicite = 0, totalInc = 0, greseli = [], gata = false, it = null;
+
+    function start() {
+      ordine = amesteca(cfg.iteme);
+      if (cfg.runde > 0) ordine = ordine.slice(0, cfg.runde);
+      r = 0; ghicite = 0; totalInc = 0;
+      runda();
+    }
+    function runda() {
+      it = ordine[r]; greseli = []; gata = false;
+      it._ox = 22 + Math.random() * 56; it._oy = 22 + Math.random() * 56;
+      root.innerHTML = `
+        <div class="bd-top"><span>Runda ${r + 1} din ${ordine.length}</span><span class="bd-inc">Încercări: 0</span></div>
+        <div class="bd-scena"></div>
+        <form class="bd-form" autocomplete="off">
+          <label class="sr" style="position:absolute;left:-9999px" for="${cfg.id}-in">${esc(cfg.eticheta)}</label>
+          <input class="bd-input" id="${cfg.id}-in" type="text" placeholder="${esc(cfg.eticheta)}" autocomplete="off">
+          <button type="submit">Ghicește</button>
+        </form>
+        <div class="bd-sug"></div>
+        <div class="bd-greseli"></div>
+        <p class="bd-mesaj" aria-live="polite"></p>
+        <div class="bd-actiuni"></div>`;
+      cfg.scena(it, root.querySelector(".bd-scena"), 0, false);
+      const inp = root.querySelector(".bd-input"), sug = root.querySelector(".bd-sug");
+      const arataSug = () => {
+        const q = normBd(inp.value);
+        if (!q || gata) { sug.innerHTML = ""; return; }
+        const lista = optiuni.filter(n => !greseli.includes(n) && normBd(n).includes(q))
+          .sort((a, b) => (normBd(b).startsWith(q) ? 1 : 0) - (normBd(a).startsWith(q) ? 1 : 0)).slice(0, 8);
+        sug.innerHTML = lista.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+        sug.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ghiceste(b.dataset.n)));
+      };
+      inp.addEventListener("input", arataSug);
+      root.querySelector(".bd-form").addEventListener("submit", e => { e.preventDefault(); ghiceste(inp.value); });
+    }
+    function mesaj(t, bine) {
+      const m = root.querySelector(".bd-mesaj");
+      m.className = "bd-mesaj" + (bine ? " bine" : ""); m.innerHTML = t;
+    }
+    function ghiceste(val) {
+      if (gata) return;
+      const q = normBd(val);
+      if (!q) return;
+      let ales = optiuni.find(n => normBd(n) === q);
+      if (!ales) {
+        const posibile = optiuni.filter(n => normBd(n).includes(q));
+        if (posibile.length === 1) ales = posibile[0];
+      }
+      const inp = root.querySelector(".bd-input");
+      if (!ales) { mesaj("Alege un nume din listă."); return; }
+      if (greseli.includes(ales)) { mesaj("Ai încercat deja varianta asta."); return; }
+      inp.value = ""; root.querySelector(".bd-sug").innerHTML = "";
+      if (normBd(ales) === normBd(it.nume)) castiga();
+      else {
+        greseli.push(ales);
+        const chip = document.createElement("span"); chip.textContent = ales;
+        root.querySelector(".bd-greseli").appendChild(chip);
+        root.querySelector(".bd-inc").textContent = `Încercări: ${greseli.length}`;
+        cfg.scena(it, root.querySelector(".bd-scena"), greseli.length, false);
+        mesaj(GRESELI_BD[(greseli.length - 1) % GRESELI_BD.length]);
+        if (greseli.length >= 6 && !root.querySelector(".bd-renunt")) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "sec bd-renunt"; b.textContent = "Mă dau bătută";
+          b.addEventListener("click", () => termina(false));
+          root.querySelector(".bd-actiuni").appendChild(b);
+        }
+        inp.focus();
+      }
+    }
+    function castiga() {
+      ghicite++; totalInc += greseli.length + 1;
+      root.querySelector(".bd-inc").textContent = `Încercări: ${greseli.length + 1}`;
+      termina(true);
+      inimi(18);
+    }
+    function termina(bine) {
+      gata = true;
+      if (!bine) totalInc += greseli.length;
+      root.querySelector(".bd-form").style.display = "none";
+      cfg.scena(it, root.querySelector(".bd-scena"), greseli.length, true);
+      mesaj(bine ? `Felicitări! 🎉 ${esc(it.nume)}` : `Era: ${esc(it.nume)}`, bine);
+      const act = root.querySelector(".bd-actiuni");
+      act.innerHTML = "";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = r < ordine.length - 1 ? "Următoarea →" : "Vezi scorul";
+      b.addEventListener("click", () => { r++; r < ordine.length ? runda() : final(); });
+      act.appendChild(b);
+    }
+    function final() {
+      const medie = ghicite ? totalInc / ghicite : 99;
+      let replica;
+      if (ghicite === ordine.length && totalInc === ordine.length) replica = "Perfect. Bubul mare e impresionat, dar nu surprins.";
+      else if (ghicite === ordine.length && medie <= 2) replica = "Foarte bine! Bubul mic își cunoaște lumea.";
+      else if (ghicite >= ordine.length - 1) replica = "Nu-i rău, dar bubul mare se aștepta la mai mult.";
+      else replica = "Hmm… o să discutăm acasă.";
+      root.innerHTML = `
+        <div class="bd-final">
+          <b>${ghicite} / ${ordine.length}</b>
+          <p>ghicite din ${totalInc} încercări<br><i>${esc(replica)}</i></p>
+          <button type="button" class="bd-iar">Joacă din nou</button>
+        </div>`;
+      root.querySelector(".bd-iar").addEventListener("click", start);
+      inimi(ghicite === ordine.length ? 35 : 15);
+    }
+    return { start };
+  }
+
+  function scenaZoom(it, el, n, gata) {
+    let cadru = el.querySelector(".zoom-cadru");
+    if (!cadru) {
+      el.innerHTML = `<div class="zoom-cadru"><img alt="" draggable="false"><span class="lupa"></span></div>`;
+      cadru = el.querySelector(".zoom-cadru");
+      const img = cadru.querySelector("img");
+      img.style.transformOrigin = `${it._ox}% ${it._oy}%`;
+      img.style.setProperty("--z", ZOOM_PASI[0]);
+      img.addEventListener("error", () => {
+        const d = document.createElement("div"); d.innerHTML = lipsaFoto(it.src); cadru.appendChild(d.firstChild);
+      });
+      img.src = it.src;
+    }
+    const z = gata ? 1 : ZOOM_PASI[Math.min(n, ZOOM_PASI.length - 1)];
+    cadru.querySelector("img").style.setProperty("--z", z);
+    cadru.querySelector(".lupa").textContent = gata ? "toată poza" : `zoom ×${z.toFixed(1).replace(".", ",")}`;
+  }
+
+  function scenaEmoji(it, el, n, gata) {
+    let rand = el.querySelector(".emoji-rand");
+    if (!rand) {
+      el.innerHTML = `<div class="emoji-rand"></div>`;
+      rand = el.querySelector(".emoji-rand");
+      rand.innerHTML = it.e.map(() => `<figure><span class="slot ascuns">?</span></figure>`).join("");
+    }
+    const vizibile = gata ? it.e.length : Math.min(n + 1, it.e.length);
+    rand.querySelectorAll("figure").forEach((f, k) => {
+      const slot = f.querySelector(".slot");
+      if (k < vizibile && slot.classList.contains("ascuns")) {
+        slot.classList.remove("ascuns"); slot.classList.add("nou"); slot.textContent = it.e[k][0];
+      }
+      if (gata && !f.querySelector("figcaption")) {
+        const c = document.createElement("figcaption"); c.textContent = it.e[k][1]; f.appendChild(c);
+      }
+    });
+  }
+
+  let bubdleInit = false;
+  function initBubdle() {
+    if (bubdleInit) return;
+    bubdleInit = true;
+    const jocuri = {
+      zoom:  jocDle(document.getElementById("bdZoom"),  { id:"bdz", iteme:BUBDLE_POZE,  runde:RUNDE_ZOOM,  scena:scenaZoom,  eticheta:"Ce sau cine e în poză?" }),
+      emoji: jocDle(document.getElementById("bdEmoji"), { id:"bde", iteme:BUBDLE_EMOJI, runde:RUNDE_EMOJI, scena:scenaEmoji, eticheta:"Cine e?" })
+    };
+    const pornite = new Set();
+    const tabs = document.querySelectorAll("#bubdle .bd-tab");
+    const arataMod = mod => {
+      tabs.forEach(t => { const a = t.dataset.mod === mod; t.classList.toggle("activ", a); t.setAttribute("aria-selected", a); });
+      document.getElementById("bdZoom").hidden = mod !== "zoom";
+      document.getElementById("bdEmoji").hidden = mod !== "emoji";
+      if (!pornite.has(mod)) { pornite.add(mod); jocuri[mod].start(); }
+    };
+    tabs.forEach(t => t.addEventListener("click", () => arataMod(t.dataset.mod)));
+    arataMod("zoom");
+  }
   aplica();
 })();
 </script>
